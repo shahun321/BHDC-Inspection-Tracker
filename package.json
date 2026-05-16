@@ -1,0 +1,12 @@
+{
+  "name": "rig-inspection-tracker",
+  "version": "1.0.0",
+  "description": "Inspection tracking app for rig equipment and tools with login, dashboard, reports, and email expiry alerts.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

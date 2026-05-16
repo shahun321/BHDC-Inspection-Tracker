@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BHDC Inspection Tracker</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main id="app">
+      <section class="login-view hidden" id="loginView">
+        <form class="login-panel" id="loginForm">
+          <div>
+            <p class="eyebrow">Inspection control</p>
+            <h1>BHDC Inspection Tracker</h1>
+            <p class="muted">Inspection details and certificates are open for viewing. Sign in only to add or edit records.</p>
+          </div>
+          <label>Email
+            <input id="loginEmail" type="email" autocomplete="username" value="admin@rig.local" required>
+          </label>
+          <label>Password
+            <input id="loginPassword" type="password" autocomplete="current-password" value="ChangeMe123!" required>
+          </label>
+          <button type="submit">Sign in</button>
+          <button class="secondary" id="viewOnlyButton" type="button">Continue view only</button>
+          <p class="form-message" id="loginMessage"></p>
+        </form>
+      </section>
+
+      <section class="app-shell" id="mainView">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Rig equipment and tools</p>
+            <h1>Inspection Dashboard</h1>
+          </div>
+          <div class="topbar-actions">
+            <a class="button secondary" href="/api/report.csv">CSV report</a>
+            <button class="secondary hidden" id="usersButton" type="button">Users</button>
+            <button class="secondary" id="loginButton" type="button">Sign in</button>
+            <button class="secondary" id="logoutButton" type="button">Sign out</button>
+          </div>
+        </header>
+
+        <section class="metrics" id="metrics"></section>
+
+        <section class="workspace">
+          <aside class="editor-panel">
+            <div class="auth-note hidden" id="viewerNotice">
+              <h2>View-only access</h2>
+              <p class="muted">You can view inspection records, reports, and certificates. Sign in when you need to add or edit inspection data.</p>
+              <button id="sideLoginButton" type="button">Sign in to your account</button>
+            </div>
+            <div id="editorContent">
+            <div class="panel-heading">
+              <h2 id="formTitle">New inspection</h2>
+              <button class="ghost hidden" id="cancelEditButton" type="button">Cancel edit</button>
+            </div>
+            <form id="inspectionForm">
+              <input type="hidden" id="inspectionId">
+              <input type="hidden" id="renewalSourceId">
+              <label>Item name
+                <input id="itemName" required placeholder="Air winch, shackle, torque wrench">
+              </label>
+              <label>Serial number
+                <input id="serialNumber" required placeholder="DLX21046PK">
+              </label>
+              <label>Tag number
+                <input id="tagNumber" placeholder="Optional">
+              </label>
+              <div class="two-col">
+                <label>Type
+                  <input id="equipmentType" placeholder="Lifting gear">
+                </label>
+                <label>Rig
+                  <select id="rig">
+                    <option value="">Select rig</option>
+                    <option value="BHDC-67">BHDC-67</option>
+                    <option value="BHDC-68">BHDC-68</option>
+                    <option value="BHDC-117">BHDC-117</option>
+                    <option value="BHDC-118">BHDC-118</option>
+                  </select>
+                </label>
+              </div>
+              <label>Responsible department
+                <select id="responsibleDepartment" required>
+                  <option value="">Select department</option>
+                  <option value="HSE">HSE</option>
+                  <option value="Operation">Operation</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Drilling">Drilling</option>
+                  <option value="Warehouse">Warehouse</option>
+                </select>
+              </label>
+              <label>Location
+                <input id="location" required placeholder="Rig floor, tool room">
+              </label>
+              <div class="two-col">
+                <label>Inspection date
+                  <input id="inspectionDate" type="date" required>
+                </label>
+                <label>Expiry date
+                  <input id="expiryDate" type="date" required>
+                </label>
+              </div>
+              <div class="two-col">
+                <label>Certificate no.
+                  <input id="certificateNo">
+                </label>
+                <label>Inspector
+                  <input id="inspector">
+                </label>
+              </div>
+              <label>Owner / custodian
+                <input id="owner" placeholder="Person or crew responsible">
+              </label>
+              <label>Inspection certificate
+                <input id="certificateUpload" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+              </label>
+              <p class="muted" id="currentCertificate"></p>
+              <label>Status
+                <select id="status">
+                  <option value="active">Active</option>
+                  <option value="removed">Removed</option>
+                </select>
+              </label>
+              <label>Removal reason
+                <input id="removalReason" placeholder="Removed from service, renewed, disposed">
+              </label>
+              <label>Notes
+                <textarea id="notes" rows="3"></textarea>
+              </label>
+              <button type="submit" id="saveButton">Save inspection</button>
+              <p class="form-message" id="formMessage"></p>
+            </form>
+            </div>
+          </aside>
+
+          <section class="records-panel">
+            <div class="panel-heading">
+              <h2>Inspection records</h2>
+              <div class="filters">
+                <input id="searchInput" placeholder="Search serial number, item, location">
+                <select id="statusFilter">
+                  <option value="all">All</option>
+                  <option value="expired">Expired</option>
+                  <option value="expiring">Expiring</option>
+                  <option value="valid">Valid</option>
+                  <option value="removed">Removed</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Item</th>
+                    <th>Serial</th>
+                    <th>Department</th>
+                    <th>Location</th>
+                    <th>Expiry</th>
+                    <th>Certificate</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="reports">
+          <div>
+            <h2>Upcoming alerts</h2>
+            <div id="upcomingList" class="list"></div>
+          </div>
+          <div>
+            <h2>Reports snapshot</h2>
+            <div id="reportSnapshot" class="snapshot"></div>
+          </div>
+        </section>
+
+        <section class="admin-panel hidden" id="userManagement">
+          <div class="panel-heading">
+            <h2>User management</h2>
+            <button class="ghost" id="cancelUserEditButton" type="button">New user</button>
+          </div>
+          <div class="user-grid">
+            <form id="userForm">
+              <input type="hidden" id="userId">
+              <label>Name
+                <input id="userName" required placeholder="Full name">
+              </label>
+              <label>Email
+                <input id="userEmail" type="email" required placeholder="user@company.com">
+              </label>
+              <label>Department
+                <select id="userDepartment" required>
+                  <option value="">Select department</option>
+                  <option value="HSE">HSE</option>
+                  <option value="Operation">Operation</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Drilling">Drilling</option>
+                  <option value="Warehouse">Warehouse</option>
+                </select>
+              </label>
+              <label>Password
+                <input id="userPassword" type="password" placeholder="Required for new users">
+              </label>
+              <div class="two-col">
+                <label>Role
+                  <select id="userRole">
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </label>
+                <label>Status
+                  <select id="userActive">
+                    <option value="true">Active</option>
+                    <option value="false">Disabled</option>
+                  </select>
+                </label>
+              </div>
+              <button type="submit" id="saveUserButton">Save user</button>
+              <p class="form-message" id="userMessage"></p>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="usersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

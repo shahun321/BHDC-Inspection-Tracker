@@ -1,0 +1,4 @@
+data/*.json
+data/certificates/
+*.log
+node_modules/
